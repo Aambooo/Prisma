@@ -1,0 +1,79 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Player {
+  player_id   Int      @id @default(autoincrement())
+  player_name String
+  team        Team?    @relation(fields: [team_id], references: [team_id])
+  team_id     Int?
+  region      String?
+  stats       PlayerStat[]
+  matches     Match[]
+}
+
+model Match {
+  match_id   Int          @id @default(autoincrement())
+  match_date DateTime
+  game_mode  String
+  map_name   String
+  players    Player[]
+  stats      PlayerStat[]
+}
+
+model PlayerStat {
+  stat_id     Int    @id @default(autoincrement())
+  kills       Int
+  deaths      Int
+  damage      Int
+  rank_points Int
+  player      Player @relation(fields: [player_id], references: [player_id])
+  player_id   Int
+  match       Match  @relation(fields: [match_id], references: [match_id])
+  match_id    Int
+}
+
+model Team {
+  team_id        Int      @id @default(autoincrement())
+  team_name      String
+  sponsor        String?
+  formation_date DateTime?
+  players        Player[]
+}
+
+model Client {
+  client_id   Int             @id @default(autoincrement())
+  client_name String
+  client_type String
+  subs        Subscription[]
+  reports     AnalyticsReport[]
+}
+
+model Subscription {
+  subscription_id Int    @id @default(autoincrement())
+  plan_type       String
+  monthly_fee     Float
+  start_date      DateTime
+  client          Client @relation(fields: [client_id], references: [client_id])
+  client_id       Int
+}
+
+model AnalyticsReport {
+  report_id      Int      @id @default(autoincrement())
+  report_type    String
+  generated_date DateTime
+  client         Client   @relation(fields: [client_id], references: [client_id])
+  client_id      Int
+}
+
+model PubgApi {
+  id           Int      @id @default(autoincrement())
+  api_key      String
+  last_updated DateTime
+  data_source  String
+}
